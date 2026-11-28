@@ -296,10 +296,10 @@
   /* tickets */
   .ticket-grid{display:grid;gap:14px;margin-bottom:14px}
   @media(min-width:900px){.ticket-grid{grid-template-columns:repeat(3,1fr)}}
-  .ticket{border:1px solid var(--line);background:var(--panel);padding:28px 24px;position:relative;display:flex;flex-direction:column}
-  .ticket.best{border-color:var(--neon);background:linear-gradient(180deg,rgba(165,232,91,.08),var(--panel) 55%)}
+  .ticket{border:1px solid var(--line);background:var(--panel);padding:28px 24px;position:relative;display:flex;flex-direction:column;cursor:pointer;transition:border-color .25s,box-shadow .25s,background .25s}
+  .ticket.selected{border-color:var(--neon);background:linear-gradient(180deg,rgba(165,232,91,.10),var(--panel) 55%);box-shadow:0 0 0 1px rgba(165,232,91,.55),0 0 28px rgba(165,232,91,.22)}
   .ticket .t-tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.24em;color:var(--gray)}
-  .ticket.best .t-tag{color:var(--neon)}
+  .ticket.selected .t-tag{color:var(--neon)}
   .ticket h3{font-family:var(--font-disp);font-weight:400;font-size:30px;margin:10px 0 2px;text-transform:uppercase}
   .ticket .t-jp{font-size:13px;color:var(--gray);margin:0}
   .ticket .price{font-family:var(--font-disp);font-size:clamp(38px,4vw,48px);margin:18px 0 4px;line-height:1}
@@ -568,7 +568,7 @@
       </div>
 
       <div class="ticket-grid">
-        <article class="ticket reveal">
+        <article class="ticket reveal" data-card="early">
           <p class="t-tag">EARLY BIRD — 数量限定</p>
           <h3>Early</h3>
           <p class="t-jp">先行販売チケット</p>
@@ -580,7 +580,7 @@
           </ul>
           <button class="btn ghost pick" type="button" data-tier="early">この券種で計算する</button>
         </article>
-        <article class="ticket best reveal">
+        <article class="ticket reveal" data-card="general">
           <p class="t-tag">GENERAL — 標準</p>
           <h3>General</h3>
           <p class="t-jp">一般チケット</p>
@@ -591,9 +591,9 @@
             <li>電子チケット（スマホ表示）</li>
             <li>オフィシャルグッズ先行販売の案内</li>
           </ul>
-          <button class="btn solid pick" type="button" data-tier="general">この券種で計算する</button>
+          <button class="btn ghost pick" type="button" data-tier="general">この券種で計算する</button>
         </article>
-        <article class="ticket reveal">
+        <article class="ticket reveal" data-card="premium">
           <p class="t-tag">PREMIUM — 限定300枚</p>
           <h3>Premium</h3>
           <p class="t-jp">プレミアムチケット</p>
@@ -847,16 +847,38 @@
     totalOut.innerHTML = yen(t.price*qty) + "<small> 税込</small>";
     totalNote.textContent = t.label + " × " + qty + "枚（1枚 " + yen(t.price) + "）";
   }
-  sel.addEventListener("change", calc);
+  function highlightTier(tier){
+    document.querySelectorAll(".ticket[data-card]").forEach(function(card){
+      var isSel = card.getAttribute("data-card")===tier;
+      card.classList.toggle("selected", isSel);
+      var btn = card.querySelector(".pick");
+      if(btn){ btn.classList.toggle("solid", isSel); btn.classList.toggle("ghost", !isSel); }
+    });
+  }
+  function clearHighlight(){
+    document.querySelectorAll(".ticket[data-card]").forEach(function(card){
+      card.classList.remove("selected");
+      var btn = card.querySelector(".pick");
+      if(btn){ btn.classList.remove("solid"); btn.classList.add("ghost"); }
+    });
+  }
+  sel.addEventListener("change", function(){ calc(); highlightTier(sel.value); });
   document.getElementById("qPlus").addEventListener("click", function(){ if(qty<8) qty++; calc(); });
   document.getElementById("qMinus").addEventListener("click", function(){ if(qty>1) qty--; calc(); });
   document.querySelectorAll(".pick").forEach(function(b){
     b.addEventListener("click", function(){
-      sel.value = b.getAttribute("data-tier"); calc();
+      sel.value = b.getAttribute("data-tier"); calc(); highlightTier(sel.value);
       document.querySelector(".calc").scrollIntoView({behavior:"smooth", block:"center"});
     });
   });
-  calc();
+  document.querySelectorAll(".ticket[data-card]").forEach(function(card){
+    card.addEventListener("click", function(e){
+      if(e.target.closest && e.target.closest(".pick")) return;
+      var tier = card.getAttribute("data-card");
+      sel.value = tier; calc(); highlightTier(tier);
+    });
+  });
+  calc(); clearHighlight();
 
   /* ---------- FAQ ---------- */
   document.querySelectorAll(".faq-item").forEach(function(item){
