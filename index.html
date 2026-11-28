@@ -515,13 +515,15 @@
         <p class="sec-note">2027.09.18 SAT<br />OPEN 11:00 / START 12:00 / CLOSE 22:00</p>
       </div>
 
-      <div class="tt-tabs reveal" role="tablist" aria-label="ステージ切替">
+      <div class="tt-tabs reveal" role="tablist" aria-label="タイムテーブル表示切替">
         <button class="fbtn on" type="button" role="tab" aria-selected="true" data-tt="main">MAIN STAGE</button>
         <button class="fbtn" type="button" role="tab" aria-selected="false" data-tt="abyss">ABYSS STAGE</button>
+        <button class="fbtn" type="button" role="tab" aria-selected="false" data-tt="headliner">HEADLINER</button>
       </div>
 
       <div class="tt-panel on" id="tt-main" role="tabpanel"></div>
       <div class="tt-panel" id="tt-abyss" role="tabpanel"></div>
+      <div class="tt-panel" id="tt-headliner" role="tabpanel"></div>
       <p class="tt-note">※ 進行状況により時間が前後する場合があります。当日のアナウンスをご確認ください。</p>
     </div>
   </section>
@@ -750,35 +752,14 @@
   ];
   var STAGE_NAME = {main:"MAIN STAGE", abyss:"ABYSS STAGE"};
 
-  /* ---------- TIMETABLE is the single source of truth for times ----------
-     Extracted 1-by-1 from the timetable (MAIN / ABYSS tabs) as displayed.
-     The lineup cards do NOT carry their own times: every lineup time is
-     overwritten from this table below, so the two views cannot diverge. */
-  var TIMETABLE = {
-    main: [
-      {name:"HAZE BLOOM", time:"12:00 — 12:50"},
-      {name:"SORA & THE COMETS", time:"13:20 — 14:10"},
-      {name:"KID FROST", time:"14:40 — 15:40"},
-      {name:"LILITH PARK", time:"16:10 — 17:10"},
-      {name:"PALE FIRE", time:"17:50 — 19:00"},
-      {name:"NOCTURNE DRIVE", time:"19:30 — 20:50"}
-    ],
-    abyss: [
-      {name:"MIRROR CLUB", time:"12:20 — 13:10"},
-      {name:"RIN", time:"13:40 — 14:30"},
-      {name:"THE MIDNIGHT CINEMA", time:"15:00 — 16:00"},
-      {name:"ONI GHOST", time:"16:30 — 17:30"},
-      {name:"VELVET STATIC", time:"18:10 — 19:20"},
-      {name:"KAIRO", time:"20:30 — 22:00"}
-    ]
-  };
-  var TT_TIME = {};
-  Object.keys(TIMETABLE).forEach(function(st){
-    TIMETABLE[st].forEach(function(r){ TT_TIME[st + "|" + r.name] = r.time; });
-  });
-  function ttTime(a){ return TT_TIME[a.stage + "|" + a.name] || a.time; }
-  /* Sync: lineup times are forced to the timetable values, character for character. */
-  ACTS.forEach(function(a){ a.time = ttTime(a); });
+  /* ---------- ONE single source for every act ----------
+     Each act's name, stage and performance time exist ONLY in ACTS above.
+     There is no second timetable table and no per-view copy of the times:
+     the lineup cards and both timetable panels are rendered from this same
+     ACTS array and read the exact same a.time string, so the two views
+     cannot diverge. (Previously the times were kept twice — once per act
+     and once in a separate TIMETABLE table that overwrote the lineup —
+     which is what allowed the two displays to drift apart.) */
 
   /* ---------- marquee ---------- */
   function fillMarquee(id, text){
@@ -818,7 +799,7 @@
       + '<h3 class="act-name">'+a.name+'</h3>'
       + '<p class="act-genre">'+a.genre+'</p>'
       + '<p class="act-desc">'+a.desc+'</p>'
-      + '<div class="act-time"><span>'+STAGE_NAME[a.stage]+'</span><b>'+ttTime(a)+'</b></div>'
+      + '<div class="act-time"><span>'+STAGE_NAME[a.stage]+'</span><b>'+a.time+'</b></div>'
       + '</div></article>';
   });
   grid.innerHTML = html;
@@ -837,13 +818,18 @@
   });
 
   /* ---------- timetable render + tabs ---------- */
-  function buildTT(stage){
-    var rows = ACTS.filter(function(a){ return a.stage===stage; })
-      .slice().sort(function(x,y){ return ttTime(x).localeCompare(ttTime(y)); });
+  function buildTT(mode){
+    /* "main" / "abyss": that stage's acts. "headliner": the head acts of
+       BOTH stages. All rows read the same ACTS a.time as the lineup cards,
+       so times always match the timetable exactly. */
+    var rows = ACTS.filter(function(a){
+        return mode==="headliner" ? a.head : a.stage===mode;
+      })
+      .slice().sort(function(x,y){ return x.time.localeCompare(y.time); });
     var out = '<div class="tt-rows">';
     rows.forEach(function(a){
       out += '<div class="tt-row">'
-        + '<div class="tt-time">'+ttTime(a)+'</div>'
+        + '<div class="tt-time">'+a.time+(mode==="headliner" ? '<small>'+STAGE_NAME[a.stage]+'</small>' : '')+'</div>'
         + '<div class="tt-name">'+a.name+'<span>'+(a.head?"ヘッドライナー — ":"")+a.desc+'</span></div>'
         + '<div class="tt-genre">'+a.genre+'</div>'
         + '</div>';
@@ -852,6 +838,7 @@
   }
   document.getElementById("tt-main").innerHTML = buildTT("main");
   document.getElementById("tt-abyss").innerHTML = buildTT("abyss");
+  document.getElementById("tt-headliner").innerHTML = buildTT("headliner");
 
   var ttBtns = document.querySelectorAll("[data-tt]");
   ttBtns.forEach(function(btn){
@@ -860,6 +847,7 @@
       btn.classList.add("on"); btn.setAttribute("aria-selected","true");
       document.getElementById("tt-main").classList.toggle("on", btn.getAttribute("data-tt")==="main");
       document.getElementById("tt-abyss").classList.toggle("on", btn.getAttribute("data-tt")==="abyss");
+      document.getElementById("tt-headliner").classList.toggle("on", btn.getAttribute("data-tt")==="headliner");
     });
   });
 
