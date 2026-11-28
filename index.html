@@ -489,7 +489,7 @@
           <p class="sec-tag">02 / LINEUP</p>
           <h2 class="sec-title">12 <span class="o">Acts</span></h2>
         </div>
-        <p class="sec-note">MAIN STAGE 6組 / ABYSS STAGE 6組。<br />ステージで絞り込めます。</p>
+        <p class="sec-note">MAIN STAGE 6組 → ABYSS STAGE 6組の順に、<br />各ステージの出演時間順で掲載しています。<br />ステージで絞り込めます。</p>
       </div>
 
       <div class="filters reveal" role="group" aria-label="ラインナップ絞り込み">
@@ -735,18 +735,18 @@
 
   /* ---------- data ---------- */
   var ACTS = [
-    {no:"01", name:"NOCTURNE DRIVE", ini:"ND", genre:"ELECTRO ROCK", stage:"main", head:true,  time:"19:30 — 20:50", desc:"轟音と電子音を同居させるヘッドライナー。夜の支配を宣言するメインステージの大トリ前。"},
-    {no:"02", name:"KAIRO", ini:"K", genre:"MELODIC TECHNO — DJ/LIVE", stage:"abyss", head:true, time:"20:30 — 22:00", desc:"ABYSSステージのクロージングを担う。深海のようなグルーヴで22時の終演まで連れていく。"},
-    {no:"03", name:"VELVET STATIC", ini:"VS", genre:"LIVE TECHNO", stage:"abyss", head:true, time:"18:10 — 19:20", desc:"アナログ機材の生演奏テクノ。ノイズと反復がフロアを実験室に変える。"},
+    {no:"01", name:"HAZE BLOOM", ini:"HB", genre:"DREAM POP / SHOEGAZE", stage:"main", head:false, time:"12:00 — 12:50", desc:"開演直後のフロアを霧で包むトップバッター。NOCT.の世界の入口。"},
+    {no:"02", name:"SORA & THE COMETS", ini:"SC", genre:"INDIE ROCK", stage:"main", head:false, time:"13:20 — 14:10", desc:"疾走感のあるギターロック。フェスの昼を「始まった」と実感させる一組。"},
+    {no:"03", name:"KID FROST", ini:"KF", genre:"HIP HOP", stage:"main", head:false, time:"14:40 — 15:40", desc:"冷たいビートと熱いフロウ。昼のホールを一気にクラブの熱量へ引き上げる。"},
     {no:"04", name:"LILITH PARK", ini:"LP", genre:"ALTERNATIVE POP", stage:"main", head:false, time:"16:10 — 17:10", desc:"退廃とポップの境界を歌う。夕方のメインステージに異質な色気を運ぶ存在。"},
     {no:"05", name:"PALE FIRE", ini:"PF", genre:"POST ROCK", stage:"main", head:false, time:"17:50 — 19:00", desc:"静寂から爆発へ。長尺のインストゥルメンタルで夜の始まりを描く。"},
-    {no:"06", name:"KID FROST", ini:"KF", genre:"HIP HOP", stage:"main", head:false, time:"14:40 — 15:40", desc:"冷たいビートと熱いフロウ。昼のホールを一気にクラブの熱量へ引き上げる。"},
-    {no:"07", name:"ONI GHOST", ini:"OG", genre:"BASS MUSIC", stage:"abyss", head:false, time:"16:30 — 17:30", desc:"重低音の塊。ABYSSの暗がりで最も荒々しい時間帯を作る。"},
-    {no:"08", name:"SORA & THE COMETS", ini:"SC", genre:"INDIE ROCK", stage:"main", head:false, time:"13:20 — 14:10", desc:"疾走感のあるギターロック。フェスの昼を「始まった」と実感させる一組。"},
+    {no:"06", name:"NOCTURNE DRIVE", ini:"ND", genre:"ELECTRO ROCK", stage:"main", head:true,  time:"19:30 — 20:50", desc:"轟音と電子音を同居させるヘッドライナー。夜の支配を宣言する、MAIN STAGEの大トリ。"},
+    {no:"07", name:"MIRROR CLUB", ini:"MR", genre:"HOUSE — DJ SET", stage:"abyss", head:false, time:"12:20 — 13:10", desc:"ABYSSステージの幕開け。鏡面のようなグルーヴで踊り場を起動させる。"},
+    {no:"08", name:"RIN", ini:"R", genre:"R&B / SOUL", stage:"abyss", head:false, time:"13:40 — 14:30", desc:"スモーキーな歌声で午後の光を夜色に染めるシンガー。"},
     {no:"09", name:"THE MIDNIGHT CINEMA", ini:"MC", genre:"CINEMATIC JAZZ", stage:"abyss", head:false, time:"15:00 — 16:00", desc:"映画のサウンドトラックのようなジャズ。ABYSSに静かな没入の時間を作る。"},
-    {no:"10", name:"RIN", ini:"R", genre:"R&B / SOUL", stage:"abyss", head:false, time:"13:40 — 14:30", desc:"スモーキーな歌声で午後の光を夜色に染めるシンガー。"},
-    {no:"11", name:"HAZE BLOOM", ini:"HB", genre:"DREAM POP / SHOEGAZE", stage:"main", head:false, time:"12:00 — 12:50", desc:"開演直後のフロアを霧で包むトップバッター。NOCT.の世界の入口。"},
-    {no:"12", name:"MIRROR CLUB", ini:"MR", genre:"HOUSE — DJ SET", stage:"abyss", head:false, time:"12:20 — 13:10", desc:"ABYSSステージの幕開け。鏡面のようなグルーヴで踊り場を起動させる。"}
+    {no:"10", name:"ONI GHOST", ini:"OG", genre:"BASS MUSIC", stage:"abyss", head:false, time:"16:30 — 17:30", desc:"重低音の塊。ABYSSの暗がりで最も荒々しい時間帯を作る。"},
+    {no:"11", name:"VELVET STATIC", ini:"VS", genre:"LIVE TECHNO", stage:"abyss", head:false, time:"18:10 — 19:20", desc:"アナログ機材の生演奏テクノ。ノイズと反復がフロアを実験室に変える。"},
+    {no:"12", name:"KAIRO", ini:"K", genre:"MELODIC TECHNO — DJ/LIVE", stage:"abyss", head:true, time:"20:30 — 22:00", desc:"ABYSSステージの大トリを務めるヘッドライナー。深海のようなグルーヴで22時の終演まで連れていく。"}
   ];
   var STAGE_NAME = {main:"MAIN STAGE", abyss:"ABYSS STAGE"};
 
