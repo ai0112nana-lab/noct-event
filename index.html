@@ -750,6 +750,36 @@
   ];
   var STAGE_NAME = {main:"MAIN STAGE", abyss:"ABYSS STAGE"};
 
+  /* ---------- TIMETABLE is the single source of truth for times ----------
+     Extracted 1-by-1 from the timetable (MAIN / ABYSS tabs) as displayed.
+     The lineup cards do NOT carry their own times: every lineup time is
+     overwritten from this table below, so the two views cannot diverge. */
+  var TIMETABLE = {
+    main: [
+      {name:"HAZE BLOOM", time:"12:00 — 12:50"},
+      {name:"SORA & THE COMETS", time:"13:20 — 14:10"},
+      {name:"KID FROST", time:"14:40 — 15:40"},
+      {name:"LILITH PARK", time:"16:10 — 17:10"},
+      {name:"PALE FIRE", time:"17:50 — 19:00"},
+      {name:"NOCTURNE DRIVE", time:"19:30 — 20:50"}
+    ],
+    abyss: [
+      {name:"MIRROR CLUB", time:"12:20 — 13:10"},
+      {name:"RIN", time:"13:40 — 14:30"},
+      {name:"THE MIDNIGHT CINEMA", time:"15:00 — 16:00"},
+      {name:"ONI GHOST", time:"16:30 — 17:30"},
+      {name:"VELVET STATIC", time:"18:10 — 19:20"},
+      {name:"KAIRO", time:"20:30 — 22:00"}
+    ]
+  };
+  var TT_TIME = {};
+  Object.keys(TIMETABLE).forEach(function(st){
+    TIMETABLE[st].forEach(function(r){ TT_TIME[st + "|" + r.name] = r.time; });
+  });
+  function ttTime(a){ return TT_TIME[a.stage + "|" + a.name] || a.time; }
+  /* Sync: lineup times are forced to the timetable values, character for character. */
+  ACTS.forEach(function(a){ a.time = ttTime(a); });
+
   /* ---------- marquee ---------- */
   function fillMarquee(id, text){
     var el = document.getElementById(id); if(!el) return;
@@ -788,7 +818,7 @@
       + '<h3 class="act-name">'+a.name+'</h3>'
       + '<p class="act-genre">'+a.genre+'</p>'
       + '<p class="act-desc">'+a.desc+'</p>'
-      + '<div class="act-time"><span>'+STAGE_NAME[a.stage]+'</span><b>'+a.time+'</b></div>'
+      + '<div class="act-time"><span>'+STAGE_NAME[a.stage]+'</span><b>'+ttTime(a)+'</b></div>'
       + '</div></article>';
   });
   grid.innerHTML = html;
@@ -809,12 +839,11 @@
   /* ---------- timetable render + tabs ---------- */
   function buildTT(stage){
     var rows = ACTS.filter(function(a){ return a.stage===stage; })
-      .slice().sort(function(x,y){ return x.time.localeCompare(y.time); });
+      .slice().sort(function(x,y){ return ttTime(x).localeCompare(ttTime(y)); });
     var out = '<div class="tt-rows">';
     rows.forEach(function(a){
-      var parts = a.time.split(" — ");
       out += '<div class="tt-row">'
-        + '<div class="tt-time">'+parts[0]+' — '+parts[1]+'</div>'
+        + '<div class="tt-time">'+ttTime(a)+'</div>'
         + '<div class="tt-name">'+a.name+'<span>'+(a.head?"ヘッドライナー — ":"")+a.desc+'</span></div>'
         + '<div class="tt-genre">'+a.genre+'</div>'
         + '</div>';
